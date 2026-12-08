@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const sectorLen = 512

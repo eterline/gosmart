@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const (

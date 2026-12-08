@@ -1,6 +1,6 @@
 //go:build windows
 
-package windows
+package platform
 
 import (
 	"encoding/binary"
@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const (

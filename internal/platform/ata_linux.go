@@ -1,6 +1,6 @@
 //go:build linux
 
-package linux
+package platform
 
 import (
 	"fmt"
@@ -8,8 +8,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const (
@@ -51,7 +50,7 @@ type ataDevice struct {
 
 func (d *ataDevice) Close() error { return d.f.Close() }
 
-func (d *ataDevice) ReadATA(c transport.ATACommand) ([]byte, error) {
+func (d *ataDevice) ReadATA(c model.ATACommand) ([]byte, error) {
 	op := fmt.Sprintf("ATA 0x%02X", c.Command)
 	buf := make([]byte, sectorLen)
 	cdb := [16]byte{

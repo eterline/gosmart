@@ -1,6 +1,6 @@
 //go:build linux
 
-package linux
+package platform
 
 import (
 	"fmt"
@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const nvmeIoctlAdminCmd = 0xC0484E41

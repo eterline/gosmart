@@ -1,0 +1,25 @@
+linters:
+  default: none
+
+  enable:
+    - govet
+    - staticcheck 
+    - gosec
+    - ineffassign 
+    - nilerr
+    - errorlint
+    - bodyclose 
+
+  disable:
+    - errcheck
+    - unused         
+
+run:
+  timeout: 5m
+
+issues:
+  exclude-use-default: false
+
+linters-settings:
+  gosec:
+    severity: medium

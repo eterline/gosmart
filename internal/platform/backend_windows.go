@@ -1,6 +1,6 @@
 //go:build windows
 
-package windows
+package platform
 
 import (
 	"encoding/binary"
@@ -10,8 +10,8 @@ import (
 	"syscall"
 	"unsafe"
 
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
+	"github.com/rnmz/gosmart/internal/platform/parser/ata"
 )
 
 const (
@@ -63,20 +63,31 @@ func (b *Backend) Probe(path string) (model.Protocol, error) {
 		return "", model.NewDeviceError(path, "query device property", err)
 	}
 	if binary.LittleEndian.Uint32(out[28:]) == busTypeNvme {
-		return model.ProtocolNVMe, nil
+		return model.ProtocolNVME, nil
 	}
 	return model.ProtocolATA, nil
 }
 
-func (b *Backend) OpenATA(path string) (transport.ATADevice, error) {
+func (b *Backend) GetATA(path string) (*model.SmartDevice[model.SmartATA], error) {
 	h, err := openRW(path)
 	if err != nil {
 		return nil, err
 	}
+
+	dev := ataDevice{path: path, h: h}
+	defer dev.Close()
+
+	ata.Collect(dev)
+
+	result := &model.SmartDevice[model.SmartATA]{
+		ID: ,
+	}
+
+
 	return &ataDevice{path: path, h: h}, nil
 }
 
-func (b *Backend) OpenNVMe(path string) (transport.NVMeDevice, error) {
+func (b *Backend) GetNVME(path string) (*model.SmartDevice[model.SmartNVMe], error) {
 	h, err := openRW(path)
 	if err != nil {
 		return nil, err

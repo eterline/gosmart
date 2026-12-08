@@ -1,6 +1,6 @@
 //go:build linux
 
-package linux
+package platform
 
 import (
 	"os"
@@ -10,8 +10,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 var reDisk = regexp.MustCompile(`^(sd[a-z]+|hd[a-z]+|vd[a-z]+|nvme\d+n\d+)$`)
@@ -44,7 +43,7 @@ func (b *Backend) Probe(path string) (model.Protocol, error) {
 	return model.ProtocolATA, nil
 }
 
-func (b *Backend) OpenATA(path string) (transport.ATADevice, error) {
+func (b *Backend) OpenATA(path string) (model.ATADevice, error) {
 	f, err := openDev(path)
 	if err != nil {
 		return nil, err
@@ -52,7 +51,7 @@ func (b *Backend) OpenATA(path string) (transport.ATADevice, error) {
 	return &ataDevice{path: path, f: f}, nil
 }
 
-func (b *Backend) OpenNVMe(path string) (transport.NVMeDevice, error) {
+func (b *Backend) OpenNVMe(path string) (model.NVMeDevice, error) {
 	f, err := openDev(path)
 	if err != nil {
 		return nil, err

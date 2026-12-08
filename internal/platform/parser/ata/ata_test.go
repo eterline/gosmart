@@ -5,8 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 func putString(b []byte, s string) {
@@ -94,7 +93,8 @@ func TestParseAttributesAndSummary(t *testing.T) {
 type fakeDev struct{ resp map[uint8][]byte }
 
 func (f fakeDev) Close() error { return nil }
-func (f fakeDev) ReadATA(c transport.ATACommand) ([]byte, error) {
+
+func (f fakeDev) ReadATA(c model.ATACommand) ([]byte, error) {
 	key := c.Command
 	if c.Command == 0xB0 {
 		key = c.Features

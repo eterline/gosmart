@@ -1,11 +1,8 @@
 package ata
 
-import (
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
-)
+import "github.com/rnmz/gosmart/internal/model"
 
-func Collect(dev transport.ATADevice) (*model.Info, error) {
+func Collect(dev model.ATADevice) (*model.Info, error) {
 	raw, err := dev.ReadATA(IdentifyDevice)
 	if err != nil {
 		return nil, err

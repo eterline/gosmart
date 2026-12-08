@@ -1,14 +1,13 @@
 //go:build windows
 
-package windows
+package platform
 
 import (
 	"fmt"
 	"syscall"
 	"unsafe"
 
-	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
+	"github.com/rnmz/gosmart/internal/model"
 )
 
 const (
@@ -45,7 +44,7 @@ type ataDevice struct {
 
 func (d *ataDevice) Close() error { return syscall.CloseHandle(d.h) }
 
-func (d *ataDevice) ReadATA(c transport.ATACommand) ([]byte, error) {
+func (d *ataDevice) ReadATA(c model.ATACommand) ([]byte, error) {
 	op := fmt.Sprintf("ATA 0x%02X", c.Command)
 	var buf ataPassThroughBuf
 	buf.hdr = ataPassThroughEx{
