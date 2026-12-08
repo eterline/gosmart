@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/rnmz/gosmart/internal/model"
 	"github.com/rnmz/gosmart/internal/transport"
-	"github.com/rnmz/gosmart/model"
 )
 
 func logBuf(warning uint8, mediaErrors uint64) []byte {
@@ -46,7 +46,7 @@ func TestParseHealthLog(t *testing.T) {
 		t.Fatal(err)
 	}
 	if l.PowerOnHours != 4321 || l.PowerCycles != 55 || l.Health.PercentageUsed != 7 ||
-		l.Health.DataUnitsWritten != 1000 || l.Health.MediaErrors != 2 {
+		binary.LittleEndian.Uint64(l.Health.DataUnitsWritten[:8]) != 1000 || l.Health.MediaErrors != 2 {
 		t.Fatalf("%+v", l)
 	}
 	if _, err := ParseHealthLog(make([]byte, 5)); !errors.Is(err, model.ErrInvalidData) {
