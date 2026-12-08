@@ -159,6 +159,7 @@ type Protocol string
 const (
 	ProtocolATA  Protocol = "ata"
 	ProtocolNVME Protocol = "nvme"
+	ProtocolNVMe Protocol = ProtocolNVME
 )
 
 type Health string

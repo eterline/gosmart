@@ -3,50 +3,42 @@ package main
 import (
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/rnmz/gosmart/internal/model"
 	"github.com/rnmz/gosmart/internal/platform"
-	"github.com/spf13/cobra"
 )
 
-var root = &cobra.Command{
-	Use:   "gosmart",
-	Short: "Golang S.M.A.R.T. info collector and analyzer. SATA/ATA/NVME",
-	Long:  "Golang S.M.A.R.T. info collector and analyzer. SATA/ATA/NVME",
-	Run: func(cmd *cobra.Command, args []string) {
-		cmd.Print(strings.Join(args, ", "))
-	},
-}
-
 func main() {
-
-	disks := platform.New()
-
-	drives, err := disks.List()
+	backend := platform.New()
+	paths, err := backend.List()
 	if err != nil {
-		fmt.Println(err.Error())
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
-	if err := root.Execute(); err != nil {
-		fmt.Println(err.Error())
-		os.Exit(1)
-	}
-
-	for _, drive := range drives {
-		proto, err := disks.Probe(drive)
+	for _, path := range paths {
+		protocol, err := backend.Probe(path)
 		if err != nil {
-			fmt.Println(err.Error())
+			fmt.Fprintf(os.Stderr, "%s: %v\n", path, err)
 			continue
 		}
 
-		switch proto {
+		switch protocol {
 		case model.ProtocolATA:
-			disks.OpenATA(drive)
-			ata.
+			dev, err := backend.OpenATA(path)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "%s: %v\n", path, err)
+				continue
+			}
+			_ = dev.Close()
 		case model.ProtocolNVMe:
-			disks.OpenNVMe(drive)
+			dev, err := backend.OpenNVMe(path)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "%s: %v\n", path, err)
+				continue
+			}
+			_ = dev.Close()
 		}
+		fmt.Printf("%s\t%s\n", path, protocol)
 	}
 }
