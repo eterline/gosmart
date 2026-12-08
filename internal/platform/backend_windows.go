@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/rnmz/gosmart/internal/model"
+	"github.com/rnmz/gosmart/internal/transport"
 )
 
 const (
@@ -22,7 +23,6 @@ const (
 )
 
 type Backend struct{}
-
 func New() *Backend { return &Backend{} }
 
 func drivePath(i int) string { return fmt.Sprintf(\`\\\\.\\PhysicalDrive%d\`, i) }
@@ -50,9 +50,7 @@ func (b *Backend) List() ([]string, error) {
 // Probe detects the transport protocol exposed by a physical drive.
 func (b *Backend) Probe(path string) (model.Protocol, error) {
 	h, err := openPhysical(path, 0)
-	if err != nil {
-		return "", model.NewDeviceError(path, "open", err)
-	}
+	if err != nil { return "", model.NewDeviceError(path, "open", err) }
 	defer syscall.CloseHandle(h)
 
 	query := make([]byte, 12)
@@ -62,33 +60,25 @@ func (b *Backend) Probe(path string) (model.Protocol, error) {
 	n, err := deviceIoControl(h, ioctlStorageQueryProperty,
 		unsafe.Pointer(&query[0]), uint32(len(query)),
 		unsafe.Pointer(&out[0]), uint32(len(out)))
-	if err != nil {
-		return "", model.NewDeviceError(path, "query device property", err)
-	}
+	if err != nil { return "", model.NewDeviceError(path, "query device property", err) }
 	if n < 32 {
 		return "", model.NewDeviceError(path, "query device property",
 			fmt.Errorf("%w: storage descriptor is shorter than 32 bytes", model.ErrInvalidData))
 	}
-	if binary.LittleEndian.Uint32(out[28:32]) == busTypeNvme {
-		return model.ProtocolNVME, nil
-	}
+	if binary.LittleEndian.Uint32(out[28:32]) == busTypeNvme { return model.ProtocolNVME, nil }
 	return model.ProtocolATA, nil
 }
 
 // OpenATA opens a physical drive for ATA pass-through commands.
-func (b *Backend) OpenATA(path string) (model.ATADevice, error) {
+func (b *Backend) OpenATA(path string) (transport.ATADevice, error) {
 	h, err := openPhysical(path, syscall.GENERIC_READ|syscall.GENERIC_WRITE)
-	if err != nil {
-		return nil, model.NewDeviceError(path, "open ATA device", err)
-	}
+	if err != nil { return nil, model.NewDeviceError(path, "open ATA device", err) }
 	return &ataDevice{path: path, h: h}, nil
 }
 
 // OpenNVMe opens a physical drive for NVMe protocol queries.
-func (b *Backend) OpenNVMe(path string) (model.NVMeDevice, error) {
+func (b *Backend) OpenNVMe(path string) (transport.NVMeDevice, error) {
 	h, err := openPhysical(path, syscall.GENERIC_READ|syscall.GENERIC_WRITE)
-	if err != nil {
-		return nil, model.NewDeviceError(path, "open NVMe device", err)
-	}
+	if err != nil { return nil, model.NewDeviceError(path, "open NVMe device", err) }
 	return &nvmeDevice{path: path, h: h}, nil
 }
