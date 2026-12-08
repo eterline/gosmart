@@ -1,0 +1,65 @@
+package adapters
+
+import (
+	"fmt"
+
+	"github.com/rnmz/gosmart/internal/model"
+	"github.com/rnmz/gosmart/internal/platform/parser/ata"
+	"github.com/rnmz/gosmart/internal/platform/parser/nvme"
+)
+
+// SmartReader is the default Repository implementation.
+type SmartReader struct {
+	backend model.Backend
+}
+
+// New creates a repository backed by the supplied platform implementation.
+func NewSmartReader(backend model.Backend) *SmartReader {
+	return &SmartReader{backend: backend}
+}
+
+// List returns the device paths discovered by the platform backend.
+func (r *SmartReader) List() ([]string, error) {
+	return r.backend.List()
+}
+
+// Probe detects the protocol used by the specified device.
+func (r *SmartReader) Probe(path string) (model.Protocol, error) {
+	return r.backend.Probe(path)
+}
+
+// Read collects SMART data from one device. Partial data is returned with an error
+// when the device was opened and identification succeeded before a later command failed.
+func (r *SmartReader) Read(path string) (*model.Info, error) {
+	protocol, err := r.backend.Probe(path)
+	if err != nil {
+		return nil, err
+	}
+
+	switch protocol {
+	case model.ProtocolATA:
+		dev, err := r.backend.OpenATA(path)
+		if err != nil {
+			return nil, err
+		}
+		defer dev.Close()
+		info, err := ata.Collect(dev)
+		if err != nil {
+			return info, model.NewDeviceError(path, "read ATA SMART", err)
+		}
+		return info, nil
+	case model.ProtocolNVME:
+		dev, err := r.backend.OpenNVMe(path)
+		if err != nil {
+			return nil, err
+		}
+		defer dev.Close()
+		info, err := nvme.Collect(dev)
+		if err != nil {
+			return info, model.NewDeviceError(path, "read NVMe SMART", err)
+		}
+		return info, nil
+	default:
+		return nil, fmt.Errorf("%w: unknown protocol %q", model.ErrInvalidData, protocol)
+	}
+}

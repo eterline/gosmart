@@ -2,10 +2,9 @@ package nvme
 
 import (
 	"github.com/rnmz/gosmart/internal/model"
-	"github.com/rnmz/gosmart/internal/transport"
 )
 
-func Collect(dev transport.NVMeDevice) (*model.Info, error) {
+func Collect(dev model.NVMeDevice) (*model.Info, error) {
 	info := &model.Info{Protocol: model.ProtocolNVME, SMARTSupported: true, Health: model.HealthUnknown}
 	if raw, err := dev.Identify(CNSController); err == nil {
 		if c, err := ParseIdentifyController(raw); err == nil {
@@ -14,9 +13,13 @@ func Collect(dev transport.NVMeDevice) (*model.Info, error) {
 		}
 	}
 	raw, err := dev.LogPage(LogSMART, NSIDAll, HealthLogSize)
-	if err != nil { return info, err }
+	if err != nil {
+		return info, err
+	}
 	log, err := ParseHealthLog(raw)
-	if err != nil { return info, err }
+	if err != nil {
+		return info, err
+	}
 	h := log.Health
 	info.NVMe = &h
 	info.PowerCycles, info.PowerOnHours = log.PowerCycles, log.PowerOnHours

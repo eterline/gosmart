@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/rnmz/gosmart/internal/model"
-	"github.com/rnmz/gosmart/internal/transport"
 )
 
 func logBuf(warning uint8, mediaErrors uint64) []byte {
@@ -38,7 +37,7 @@ func (f fakeDev) Close() error                               { return nil }
 func (f fakeDev) Identify(uint8) ([]byte, error)             { return identBuf(), nil }
 func (f fakeDev) LogPage(uint8, uint32, int) ([]byte, error) { return f.log, f.err }
 
-var _ transport.NVMeDevice = fakeDev{}
+var _ model.NVMeDevice = fakeDev{}
 
 func TestParseHealthLog(t *testing.T) {
 	l, err := ParseHealthLog(logBuf(0, 2))
