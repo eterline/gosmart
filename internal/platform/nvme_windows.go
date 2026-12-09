@@ -14,14 +14,12 @@ import (
 const (
 	storageAdapterProtocolSpecificProperty = 49
 	storageDeviceProtocolSpecificProperty  = 50
-
-	protocolTypeNvme  = 3
-	nvmeDataTypeIdent = 1
-	nvmeDataTypeLogPg = 2
-
-	queryHeaderLen  = 8
-	protocolDataLen = 40
-	protocolDataOff = queryHeaderLen + protocolDataLen
+	protocolTypeNvme                       = 3
+	nvmeDataTypeIdent                      = 1
+	nvmeDataTypeLogPg                      = 2
+	queryHeaderLen                         = 8
+	protocolDataLen                        = 40
+	protocolDataOff                        = queryHeaderLen + protocolDataLen
 )
 
 type nvmeDevice struct {

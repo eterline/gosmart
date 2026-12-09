@@ -1,4 +1,4 @@
-package adapters
+package dev
 
 import (
 	"fmt"
@@ -48,7 +48,7 @@ func (r *SmartReader) Read(path string) (*model.Info, error) {
 			return info, model.NewDeviceError(path, "read ATA SMART", err)
 		}
 		return info, nil
-	case model.ProtocolNVME:
+	case model.ProtocolNVMe:
 		dev, err := r.backend.OpenNVMe(path)
 		if err != nil {
 			return nil, err

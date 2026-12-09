@@ -5,7 +5,7 @@ import (
 )
 
 func Collect(dev model.NVMeDevice) (*model.Info, error) {
-	info := &model.Info{Protocol: model.ProtocolNVME, SMARTSupported: true, Health: model.HealthUnknown}
+	info := &model.Info{Protocol: model.ProtocolNVMe, SMARTSupported: true, Health: model.HealthUnknown}
 	if raw, err := dev.Identify(CNSController); err == nil {
 		if c, err := ParseIdentifyController(raw); err == nil {
 			info.Model, info.Serial, info.Firmware = c.Model, c.Serial, c.Firmware

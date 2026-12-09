@@ -21,14 +21,14 @@ const (
 	busTypeNvme               = 17
 )
 
-type Backend struct{}
+type BackendWindows struct{}
 
-func New() *Backend { return &Backend{} }
+func New() *BackendWindows { return &BackendWindows{} }
 
 func drivePath(i int) string { return fmt.Sprintf(`\\.\PhysicalDrive%d`, i) }
 
 // List returns physical-drive paths visible to the current process.
-func (b *Backend) List() ([]string, error) {
+func (b *BackendWindows) List() ([]string, error) {
 	var paths []string
 	for i := 0; i < maxDrives; i++ {
 		path := drivePath(i)
@@ -48,7 +48,7 @@ func (b *Backend) List() ([]string, error) {
 }
 
 // Probe detects the transport protocol exposed by a physical drive.
-func (b *Backend) Probe(path string) (model.Protocol, error) {
+func (b *BackendWindows) Probe(path string) (model.Protocol, error) {
 	h, err := openPhysical(path, 0)
 	if err != nil {
 		return "", model.NewDeviceError(path, "open", err)
@@ -76,7 +76,7 @@ func (b *Backend) Probe(path string) (model.Protocol, error) {
 }
 
 // OpenATA opens a physical drive for ATA pass-through commands.
-func (b *Backend) OpenATA(path string) (model.ATADevice, error) {
+func (b *BackendWindows) OpenATA(path string) (model.ATADevice, error) {
 	h, err := openPhysical(path, syscall.GENERIC_READ|syscall.GENERIC_WRITE)
 	if err != nil {
 		return nil, model.NewDeviceError(path, "open ATA device", err)
@@ -85,7 +85,7 @@ func (b *Backend) OpenATA(path string) (model.ATADevice, error) {
 }
 
 // OpenNVMe opens a physical drive for NVMe protocol queries.
-func (b *Backend) OpenNVMe(path string) (model.NVMeDevice, error) {
+func (b *BackendWindows) OpenNVMe(path string) (model.NVMeDevice, error) {
 	h, err := openPhysical(path, syscall.GENERIC_READ|syscall.GENERIC_WRITE)
 	if err != nil {
 		return nil, model.NewDeviceError(path, "open NVMe device", err)
