@@ -1,0 +1,83 @@
+
+version: '3'
+
+vars:
+  APP: gosmart
+  MAIN: ./cmd/gosmart/...
+  DIST: dist
+
+  VCS_VERSION:
+    sh: git describe --tags --always
+  VCS_COMMIT:
+    sh: git rev-parse --short HEAD
+
+  GOFLAGS: -trimpath -buildvcs=false
+  LDFLAGS: -X 'github.com/rnmz/gosmart/internal/adapters/cli.Version={{.VCS_VERSION}}' -X 'github.com/rnmz/gosmart/internal/adapters/cli.Commit={{.VCS_COMMIT}}' -s -w
+
+  TARGETS:
+    - linux/amd64
+    - linux/arm64
+    - windows/amd64
+    - windows/arm64
+
+tasks:
+  default:
+    desc: Build all supported platforms
+    cmds:
+      - task: build:all
+
+  build:
+    desc: Build for current platform
+    cmds:
+      - go build
+        {{.GOFLAGS}}
+        -ldflags="{{.LDFLAGS}}"
+        -o {{.APP}}
+        {{.MAIN}}
+    env:
+      CGO_ENABLED: '0'
+
+  build:all:
+    desc: Build for all supported platforms
+    cmds:
+      - cmd: mkdir -p {{.DIST}}
+        platforms: [linux]
+      - cmd: powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path '{{.DIST}}' | Out-Null"
+        platforms: [windows]
+      - for:
+          var: TARGETS
+        task: build:target
+        vars:
+          TARGET: '{{.ITEM}}'
+
+
+
+  build:target:
+    internal: true
+    vars:
+      GOOS: '{{if contains "windows" .TARGET}}windows{{else}}linux{{end}}'
+      GOARCH: '{{if contains "arm64" .TARGET}}arm64{{else}}amd64{{end}}'
+      EXT: '{{if contains "windows" .TARGET}}.exe{{end}}'
+      OUTPUT: '{{.DIST}}/{{.APP}}_{{.TARGET | replace "/" "_" }}{{.EXT}}'
+    cmds:
+      - cmd: echo Building {{.TARGET}}...
+      - cmd: |
+          go build {{.GOFLAGS}} -ldflags="{{.LDFLAGS}}" -o "{{.OUTPUT}}" {{.MAIN}}
+        env:
+          CGO_ENABLED: '0'
+          GOOS: '{{.GOOS}}'
+          GOARCH: '{{.GOARCH}}'
+      - cmd: echo OK {{.OUTPUT}}
+
+  list:
+    desc: List supported Go platforms
+    cmds:
+      - go tool dist list
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - cmd: rm -rf {{.DIST}} {{.APP}} {{.APP}}.exe
+        platforms: [linux]
+      - cmd: powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue '{{.DIST}}','{{.APP}}','{{.APP}}.exe'"
+        platforms: [windows]

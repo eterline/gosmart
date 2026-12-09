@@ -45,7 +45,9 @@ func (h *HandlersNVMe) GetZabbix() error {
 		return err
 	}
 
-	return PrintJSON(disks, false)
+	res := buildDeviceMacros(disks)
+
+	return PrintJSON(res, false)
 }
 
 func (h *HandlersNVMe) GetAll() error {

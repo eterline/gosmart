@@ -30,3 +30,15 @@ func FatalError(err error) {
 		os.Exit(1)
 	}
 }
+
+func buildDeviceMacros(devices []string) []map[string]string {
+	list := make([]map[string]string, 0, len(devices))
+
+	for _, dev := range devices {
+		list = append(list, map[string]string{
+			"{#DEVICE}": dev,
+		})
+	}
+
+	return list
+}

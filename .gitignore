@@ -3,3 +3,5 @@
 *.exe
 .DS_Store
 .vs_code
+/dist
+/build

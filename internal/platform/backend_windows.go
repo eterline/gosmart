@@ -53,7 +53,7 @@ func (b *BackendWindows) Probe(path string) (model.Protocol, error) {
 	if err != nil {
 		return "", model.NewDeviceError(path, "open", err)
 	}
-	defer syscall.CloseHandle(h)
+	defer syscall.CloseHandle(h) //nolint:errcheck
 
 	query := make([]byte, 12)
 	binary.LittleEndian.PutUint32(query[0:], storageDeviceProperty)
@@ -70,7 +70,7 @@ func (b *BackendWindows) Probe(path string) (model.Protocol, error) {
 			fmt.Errorf("%w: storage descriptor is shorter than 32 bytes", model.ErrInvalidData))
 	}
 	if binary.LittleEndian.Uint32(out[28:32]) == busTypeNvme {
-		return model.ProtocolNVME, nil
+		return model.ProtocolNVMe, nil
 	}
 	return model.ProtocolATA, nil
 }

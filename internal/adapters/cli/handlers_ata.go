@@ -86,7 +86,9 @@ func (h *HandlersATA) GetZabbix() error {
 		return err
 	}
 
-	return PrintJSON(disks, false)
+	res := buildDeviceMacros(disks)
+
+	return PrintJSON(res, false)
 }
 
 func (h *HandlersATA) getATADisks() ([]string, error) {

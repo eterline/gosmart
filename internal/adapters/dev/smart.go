@@ -42,23 +42,27 @@ func (r *SmartReader) Read(path string) (*model.Info, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer dev.Close()
+		defer dev.Close() //nolint:errcheck
+
 		info, err := ata.Collect(dev)
 		if err != nil {
 			return info, model.NewDeviceError(path, "read ATA SMART", err)
 		}
 		return info, nil
+
 	case model.ProtocolNVMe:
 		dev, err := r.backend.OpenNVMe(path)
 		if err != nil {
 			return nil, err
 		}
-		defer dev.Close()
+		defer dev.Close() //nolint:errcheck
+
 		info, err := nvme.Collect(dev)
 		if err != nil {
 			return info, model.NewDeviceError(path, "read NVMe SMART", err)
 		}
 		return info, nil
+
 	default:
 		return nil, fmt.Errorf("%w: unknown protocol %q", model.ErrInvalidData, protocol)
 	}
